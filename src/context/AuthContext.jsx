@@ -28,7 +28,7 @@ export const AuthProvider = ({ children }) => {
     let mounted = true;
 
     async function initAuth() {
-      // 1. Check for real Supabase session
+      // Check for real Supabase session
       try {
         const { data: { session: initialSession } } = await supabase.auth.getSession();
         if (initialSession?.user && mounted) {
@@ -40,19 +40,6 @@ export const AuthProvider = ({ children }) => {
         }
       } catch (err) {
         console.warn('Supabase auth session check note:', err);
-      }
-
-      // 2. Check for active reviewer demo session
-      const saved = localStorage.getItem('hilaara_demo_session');
-      if (saved && mounted) {
-        try {
-          const { user: demoUser, profile: demoProfile } = JSON.parse(saved);
-          setUser(demoUser);
-          setProfile(demoProfile);
-          setSession({ access_token: 'demo-token' });
-        } catch {
-          localStorage.removeItem('hilaara_demo_session');
-        }
       }
 
       if (mounted) setLoading(false);
@@ -69,19 +56,6 @@ export const AuthProvider = ({ children }) => {
           setUser(newSession.user);
           await loadUserProfile(newSession.user.id);
         } else {
-          // If no new session, check if demo session exists
-          const saved = localStorage.getItem('hilaara_demo_session');
-          if (saved) {
-            try {
-              const { user: demoUser, profile: demoProfile } = JSON.parse(saved);
-              setUser(demoUser);
-              setProfile(demoProfile);
-              setSession({ access_token: 'demo-token' });
-              return;
-            } catch {
-              localStorage.removeItem('hilaara_demo_session');
-            }
-          }
           setSession(null);
           setUser(null);
           setProfile(null);
@@ -130,16 +104,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const instantDemoLogin = (role = 'admin') => {
-    const { data, profile: userProfile } = authService.createReviewerDemoSession(
-      role === 'admin' ? 'admin@hilaara.com' : 'customer@hilaara.com'
-    );
-    setUser(data.user);
-    setProfile(userProfile);
-    setSession(data.session);
-    return { user: data.user, profile: userProfile };
-  };
-
   const logout = async () => {
     setLoading(true);
     try {
@@ -174,7 +138,6 @@ export const AuthProvider = ({ children }) => {
     isAdmin,
     login,
     register,
-    instantDemoLogin,
     logout,
     resetPassword,
     updatePassword,

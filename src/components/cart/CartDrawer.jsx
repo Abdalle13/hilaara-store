@@ -14,13 +14,14 @@ export const CartDrawer = ({ isOpen, onClose }) => {
   const handleProceedToCheckout = (e) => {
     e.preventDefault();
     if (onClose) onClose();
-    navigate('/checkout');
+    // Always close first, then navigate (even if already on /checkout)
+    setTimeout(() => navigate('/checkout'), 50);
   };
 
   const handleViewFullCart = (e) => {
     e.preventDefault();
     if (onClose) onClose();
-    navigate('/cart');
+    setTimeout(() => navigate('/cart'), 50);
   };
 
   return (

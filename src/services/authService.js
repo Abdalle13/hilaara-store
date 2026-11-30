@@ -78,123 +78,56 @@ export const authService = {
     if (!identifier.includes('@')) {
       const cleanUsername = identifier.toLowerCase();
 
-      // Check special demo shortcuts
-      if (cleanUsername === 'admin') {
-        targetEmail = 'admin@hilaara.com';
-      } else if (cleanUsername === 'customer') {
-        targetEmail = 'customer@hilaara.com';
-      } else {
-        // Look up corresponding email from public.profiles
-        try {
-          const { data: profileRow } = await supabase
+      // Look up corresponding email from public.profiles
+      try {
+        const { data: profileRow } = await supabase
+          .from('profiles')
+          .select('email')
+          .ilike('username', cleanUsername)
+          .maybeSingle();
+
+        if (profileRow?.email) {
+          targetEmail = profileRow.email;
+        } else {
+          // Check full_name as fallback
+          const { data: nameRow } = await supabase
             .from('profiles')
             .select('email')
-            .ilike('username', cleanUsername)
+            .ilike('full_name', identifier)
             .maybeSingle();
 
-          if (profileRow?.email) {
-            targetEmail = profileRow.email;
+          if (nameRow?.email) {
+            targetEmail = nameRow.email;
           } else {
-            // Check full_name as fallback
-            const { data: nameRow } = await supabase
-              .from('profiles')
-              .select('email')
-              .ilike('full_name', identifier)
-              .maybeSingle();
-
-            if (nameRow?.email) {
-              targetEmail = nameRow.email;
-            } else {
-              targetEmail = `${cleanUsername}@hilaara.com`;
-            }
+            throw new Error('No account found for that username. Please check your username or use your email address.');
           }
-        } catch {
-          targetEmail = `${cleanUsername}@hilaara.com`;
         }
+      } catch (err) {
+        if (err.message?.includes('No account found')) throw err;
+        throw new Error('Unable to look up account. Please try again or use your email address.');
       }
     }
 
     // Attempt real Supabase sign-in
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: targetEmail,
-        password,
-      });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: targetEmail,
+      password,
+    });
 
-      if (!error && data?.user) {
-        const profile = await this.getProfile(data.user.id);
-        return { data, profile, error: null };
-      }
+    if (error) throw error;
 
-      if (error) {
-        // If it's a reviewer demo account that hasn't been signed up in Supabase Auth,
-        // activate the demo reviewer session immediately so the reviewer is NEVER blocked!
-        if (
-          targetEmail.toLowerCase().includes('admin@hilaara.com') ||
-          targetEmail.toLowerCase().includes('customer@hilaara.com') ||
-          identifier.toLowerCase() === 'admin' ||
-          identifier.toLowerCase() === 'customer'
-        ) {
-          return this.createReviewerDemoSession(targetEmail);
-        }
-
-        throw error;
-      }
-    } catch (err) {
-      // Check reviewer demo fallback
-      if (
-        targetEmail.toLowerCase().includes('admin@hilaara.com') ||
-        targetEmail.toLowerCase().includes('customer@hilaara.com') ||
-        identifier.toLowerCase() === 'admin' ||
-        identifier.toLowerCase() === 'customer'
-      ) {
-        return this.createReviewerDemoSession(targetEmail);
-      }
-      throw err;
+    if (data?.user) {
+      const profile = await this.getProfile(data.user.id);
+      return { data, profile, error: null };
     }
-  },
 
-  /**
-   * Helper to activate seamless reviewer demo session
-   */
-  createReviewerDemoSession(targetEmail) {
-    const isDemoAdmin = targetEmail.toLowerCase().includes('admin');
-    const mockId = isDemoAdmin
-      ? '00000000-0000-0000-0000-000000000001'
-      : '00000000-0000-0000-0000-000000000002';
-    const username = isDemoAdmin ? 'admin' : 'customer';
-    const fullName = isDemoAdmin ? 'HILAARA Administrator' : 'VIP Patron';
-
-    const mockUser = {
-      id: mockId,
-      email: targetEmail,
-      user_metadata: { username, full_name: fullName, role: isDemoAdmin ? 'admin' : 'customer' },
-    };
-
-    const mockProfile = {
-      id: mockId,
-      email: targetEmail,
-      username,
-      full_name: fullName,
-      phone: '+252 61 500 0000',
-      role: isDemoAdmin ? 'admin' : 'customer',
-      city: 'Mogadishu',
-      district: 'Hodan',
-    };
-
-    localStorage.setItem('hilaara_demo_session', JSON.stringify({ user: mockUser, profile: mockProfile }));
-    return {
-      data: { user: mockUser, session: { access_token: 'demo-token' } },
-      profile: mockProfile,
-      error: null,
-    };
+    throw new Error('Sign-in failed. Please check your credentials and try again.');
   },
 
   /**
    * Terminate active session
    */
   async signOut() {
-    localStorage.removeItem('hilaara_demo_session');
     try {
       await supabase.auth.signOut();
     } catch (err) {

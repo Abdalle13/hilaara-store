@@ -27,18 +27,12 @@ const fadeUp = {
 const HERO_SLIDES = [
   {
     id: 'slide-women-haute',
-    eyebrow: 'Horn of Africa • Private Atelier Collection',
     title: 'Elegance woven in',
     titleItalic: 'gold & silk.',
     description:
       'Artisanal silk-chiffon Dirac sets and hand-embroidered Guntiino ensembles. Fluid draping paired with delicate gold lurex threading, tailored for celebratory gatherings and sovereign moments.',
     image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1400&q=90',
     tag: 'Haute Dirac & Guntiino',
-    featuredProduct: {
-      name: 'Embroidered Gold Thread Guntiino',
-      price: '$110.00',
-      slug: 'embroidered-gold-thread-guntiino',
-    },
     primaryCta: {
       label: "Explore Women's Haute",
       href: '/collections/womens-dirac-caftans',
@@ -47,22 +41,15 @@ const HERO_SLIDES = [
       label: 'Explore Catalog',
       href: '/shop',
     },
-    badge: 'Limited Atelier Edition',
   },
   {
     id: 'slide-men-sartorial',
-    eyebrow: 'Modern Sartorial Pride • 320 GSM Flax',
     title: 'Sculpted for the',
     titleItalic: 'modern sovereign.',
     description:
       'Pure Egyptian linen Khamiis, structured Safari Blazers, and woven formal Macawis. Engineered for commanding poise, effortless breathability, and timeless distinction under the Horn sun.',
     image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1400&q=90',
     tag: 'Sartorial Linen & Blazers',
-    featuredProduct: {
-      name: 'Somali Tailored Pure Linen Caftan',
-      price: '$78.00',
-      slug: 'tailored-pure-linen-caftan',
-    },
     primaryCta: {
       label: "Explore Men's Tailoring",
       href: '/collections/mens-khamiis-caftans',
@@ -71,22 +58,15 @@ const HERO_SLIDES = [
       label: 'Safari Blazers',
       href: '/collections/mens-tailoring-blazers',
     },
-    badge: 'Hand-Finished Collars',
   },
   {
     id: 'slide-women-velvet',
-    eyebrow: 'Nocturne Evening Splendor',
     title: 'The undeniable',
     titleItalic: 'radiance of Hilaara.',
     description:
       'Heavy royal velvet Dirac with intricate beaded cuffs and delicate sheen. A celebration of Somali grace designed to leave an indelible impression at every formal banquet and wedding.',
     image: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=1400&q=90',
     tag: 'Royal Velvet & Crystals',
-    featuredProduct: {
-      name: 'Crimson Velvet Regal Dirac',
-      price: '$135.00',
-      slug: 'crimson-velvet-regal-dirac',
-    },
     primaryCta: {
       label: 'Discover Evening Wear',
       href: '/collections/womens-guntiino-evening',
@@ -95,7 +75,6 @@ const HERO_SLIDES = [
       label: 'New Arrivals',
       href: '/collections/new-arrivals',
     },
-    badge: 'Ceremonial Masterpiece',
   },
 ];
 
