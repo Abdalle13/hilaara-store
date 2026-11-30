@@ -5,7 +5,6 @@ import { useToast } from '../../context/ToastContext';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
 import { User, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
-import { LocationModal } from '../../components/auth/LocationModal';
 
 export const LoginPage = () => {
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
@@ -13,11 +12,6 @@ export const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-
-  // Location modal state upon successful login
-  const [showLocationModal, setShowLocationModal] = useState(false);
-  const [loggedInUser, setLoggedInUser] = useState(null);
-  const [loggedInProfile, setLoggedInProfile] = useState(null);
 
   const { login } = useAuth();
   const toast = useToast();
@@ -46,12 +40,9 @@ export const LoginPage = () => {
 
     setIsLoading(true);
     try {
-      const { user, profile } = await login(usernameOrEmail, password);
-      toast.success(`Welcome back, ${profile?.username || profile?.full_name || 'Customer'}.`);
-
-      setLoggedInUser(user);
-      setLoggedInProfile(profile);
-      setShowLocationModal(true);
+      const { profile } = await login(usernameOrEmail, password);
+      toast.success(`Welcome back, ${profile?.username || profile?.full_name || 'Member'}.`);
+      finishLoginNavigation(profile);
     } catch (err) {
       console.error('Login error:', err);
       const message = err.message || 'Invalid username or password. Please verify your credentials.';
@@ -63,19 +54,18 @@ export const LoginPage = () => {
   };
 
   return (
-    <>
-      <div className="w-full max-w-md mx-auto">
-        <div className="bg-white rounded-md shadow-card border border-soft-beige p-7 sm:p-10 space-y-6">
+    <div className="w-full max-w-md mx-auto">
+      <div className="bg-white rounded-md shadow-card border border-soft-beige p-7 sm:p-10 space-y-6">
 
-          {/* Card Header */}
-          <div className="text-center space-y-1 pb-4 border-b border-soft-beige/60">
-            <h1 className="font-serif text-2xl sm:text-3xl font-medium tracking-tight text-charcoal">
-              Sign In
-            </h1>
-            <p className="text-xs uppercase tracking-wider text-muted-text font-medium">
-              Access your orders, saved addresses, and wishlist
-            </p>
-          </div>
+        {/* Card Header */}
+        <div className="text-center space-y-1 pb-4 border-b border-soft-beige/60">
+          <h1 className="font-serif text-2xl sm:text-3xl font-medium tracking-tight text-charcoal">
+            Sign In
+          </h1>
+          <p className="text-xs uppercase tracking-wider text-muted-text font-medium">
+            Access your orders and saved delivery addresses
+          </p>
+        </div>
 
           {/* Form */}
           <form className="space-y-4" onSubmit={handleSubmit}>
@@ -141,32 +131,15 @@ export const LoginPage = () => {
             </Button>
           </form>
 
-          {/* Bottom Switch to Register */}
-          <div className="pt-4 border-t border-soft-beige/60 text-center text-xs text-muted-text">
-            <span>Do not have an account yet? </span>
-            <Link to="/register" className="font-semibold text-charcoal hover:underline">
-              Create an account
-            </Link>
-          </div>
+        {/* Bottom Switch to Register */}
+        <div className="pt-4 border-t border-soft-beige/60 text-center text-xs text-muted-text">
+          <span>Do not have an account yet? </span>
+          <Link to="/register" className="font-semibold text-charcoal hover:underline">
+            Create an account
+          </Link>
         </div>
       </div>
-
-      {/* Delivery Location & Preferences Popup */}
-      <LocationModal
-        isOpen={showLocationModal}
-        user={loggedInUser}
-        profile={loggedInProfile}
-        onClose={() => {
-          setShowLocationModal(false);
-          finishLoginNavigation(loggedInProfile);
-        }}
-        onSave={() => {
-          setShowLocationModal(false);
-          toast.success('Delivery location preferences saved.');
-          finishLoginNavigation(loggedInProfile);
-        }}
-      />
-    </>
+    </div>
   );
 };
 

@@ -24,7 +24,7 @@ export const RegisterPage = () => {
   const [registeredUser, setRegisteredUser] = useState(null);
   const [registeredProfile, setRegisteredProfile] = useState(null);
 
-  const { register } = useAuth();
+  const { register, refreshProfile } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -222,9 +222,10 @@ export const RegisterPage = () => {
           setShowLocationModal(false);
           navigate('/');
         }}
-        onSave={() => {
+        onSave={async () => {
           setShowLocationModal(false);
-          toast.success('Your profile and delivery location have been registered.');
+          if (refreshProfile) await refreshProfile();
+          toast.success('Your profile and delivery location have been saved.');
           navigate('/');
         }}
       />

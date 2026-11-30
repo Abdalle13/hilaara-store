@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Heart, ShoppingBag, Check } from 'lucide-react';
-import { useWishlist } from '../../context/WishlistContext';
+import { ShoppingBag, Check } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { formatPrice } from '../../utils/formatters';
@@ -11,7 +10,6 @@ import { cn } from '../../utils/cn';
 import { Badge } from '../common/Badge';
 
 export const ProductCard = ({ product, className }) => {
-  const { toggle, isWishlisted } = useWishlist();
   const { addItem } = useCart();
   const toast = useToast();
   const [hovered, setHovered] = useState(false);
@@ -41,15 +39,6 @@ export const ProductCard = ({ product, className }) => {
   const discountPct = hasDiscount
     ? Math.round(((product.base_price - product.discount_price) / product.base_price) * 100)
     : 0;
-
-  const wishlisted = isWishlisted(product.id);
-
-  const handleWishlistToggle = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    toggle(product.id);
-    toast.info(wishlisted ? 'Removed from wishlist.' : 'Saved to wishlist.');
-  };
 
   const handleQuickAdd = (e) => {
     e.preventDefault();
@@ -110,22 +99,6 @@ export const ProductCard = ({ product, className }) => {
           {product.is_new_arrival && <Badge variant="new" size="xs">New</Badge>}
           {hasDiscount && <Badge variant="sale" size="xs">-{discountPct}%</Badge>}
         </div>
-
-        {/* Subtle Static Wishlist Button — top right */}
-        <button
-          type="button"
-          onClick={handleWishlistToggle}
-          className={cn(
-            'absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-xs z-10',
-            wishlisted
-              ? 'bg-charcoal text-white'
-              : 'bg-white/90 text-charcoal/70 hover:bg-white hover:text-charcoal'
-          )}
-          aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          aria-pressed={wishlisted}
-        >
-          <Heart className={cn('w-3.5 h-3.5', wishlisted && 'fill-current text-rose-400')} />
-        </button>
       </Link>
 
       {/* Product Info + Clean Static Action */}

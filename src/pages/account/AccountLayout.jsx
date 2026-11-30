@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { User, Package, MapPin, Heart, LogOut } from 'lucide-react';
+import { User, Package, MapPin, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Badge } from '../../components/common/Badge';
@@ -9,7 +9,6 @@ const NAV_ITEMS = [
   { to: '/account', end: true, label: 'Profile', icon: User },
   { to: '/account/orders', label: 'Orders', icon: Package },
   { to: '/account/addresses', label: 'Addresses', icon: MapPin },
-  { to: '/account/wishlist', label: 'Wishlist', icon: Heart },
 ];
 
 export const AccountLayout = () => {
@@ -33,9 +32,9 @@ export const AccountLayout = () => {
         {/* Account Header */}
         <div className="border-b border-soft-beige pb-6 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1">
-            <span className="text-xs uppercase tracking-widest-brand text-muted-olive font-medium">Customer Portal</span>
+            <span className="text-xs uppercase tracking-widest-brand text-muted-olive font-medium">My Account</span>
             <h1 className="font-serif text-3xl font-medium text-charcoal">
-              Welcome, {profile?.full_name || user?.email?.split('@')[0]}
+              Welcome, {profile?.full_name || profile?.username || user?.email?.split('@')[0]}
             </h1>
           </div>
           <div className="flex items-center gap-3">

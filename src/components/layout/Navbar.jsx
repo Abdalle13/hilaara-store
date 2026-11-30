@@ -2,11 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Search, ShoppingBag, Heart, User, Menu, X, ChevronDown, LogOut, Shield
+  Search, ShoppingBag, User, Menu, X, ChevronDown, LogOut, Shield, LogIn, UserPlus
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
-import { useWishlist } from '../../context/WishlistContext';
 import { useToast } from '../../context/ToastContext';
 import { CartDrawer } from '../cart/CartDrawer';
 
@@ -21,7 +20,6 @@ const NAV_LINKS = [
 export const Navbar = () => {
   const { user, profile, isAdmin, logout } = useAuth();
   const { totalItems } = useCart();
-  const { count: wishlistCount } = useWishlist();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -143,24 +141,6 @@ export const Navbar = () => {
                 <Search className="w-4.5 h-4.5 w-5 h-5" />
               </button>
 
-              {/* Wishlist */}
-              <Link
-                to={user ? '/account/wishlist' : '/login'}
-                className="p-2 text-charcoal/70 hover:text-charcoal transition-colors rounded-xs relative"
-                aria-label={`Wishlist (${wishlistCount} items)`}
-              >
-                <Heart className="w-5 h-5" />
-                {wishlistCount > 0 && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="absolute top-0.5 right-0.5 w-4 h-4 bg-charcoal text-white text-[9px] font-bold rounded-full flex items-center justify-center leading-none"
-                  >
-                    {wishlistCount > 9 ? '9+' : wishlistCount}
-                  </motion.span>
-                )}
-              </Link>
-
               {/* Cart */}
               <button
                 onClick={() => setCartOpen(true)}
@@ -179,7 +159,7 @@ export const Navbar = () => {
                 )}
               </button>
 
-              {/* Account */}
+              {/* Account or Sign In / Register */}
               {user ? (
                 <div className="relative hidden sm:block">
                   <button
@@ -204,7 +184,7 @@ export const Navbar = () => {
                           className="absolute right-0 top-full mt-1 w-52 bg-white border border-soft-beige rounded-xs shadow-card z-20 overflow-hidden"
                         >
                           <div className="px-4 py-3 border-b border-soft-beige">
-                            <p className="text-xs font-semibold text-charcoal truncate">{profile?.full_name}</p>
+                            <p className="text-xs font-semibold text-charcoal truncate">{profile?.full_name || profile?.username}</p>
                             <p className="text-[11px] text-muted-text truncate mt-0.5">{user.email}</p>
                           </div>
                           <nav className="py-1">
@@ -213,9 +193,6 @@ export const Navbar = () => {
                             </Link>
                             <Link to="/account/orders" className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-charcoal hover:bg-warm-ivory transition-colors">
                               <ShoppingBag className="w-3.5 h-3.5 text-muted-text" /> Order History
-                            </Link>
-                            <Link to="/account/wishlist" className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-charcoal hover:bg-warm-ivory transition-colors">
-                              <Heart className="w-3.5 h-3.5 text-muted-text" /> Wishlist
                             </Link>
                             {isAdmin && (
                               <Link to="/admin" className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-muted-olive font-semibold hover:bg-warm-ivory transition-colors border-t border-soft-beige mt-1 pt-2">
@@ -235,13 +212,24 @@ export const Navbar = () => {
                   </AnimatePresence>
                 </div>
               ) : (
-                <Link
-                  to="/login"
-                  className="hidden sm:flex p-2 text-charcoal/70 hover:text-charcoal transition-colors rounded-xs"
-                  aria-label="Sign in"
-                >
-                  <User className="w-5 h-5" />
-                </Link>
+                <div className="hidden sm:flex items-center gap-1.5 ml-1">
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium uppercase tracking-wider-brand text-charcoal hover:text-muted-olive transition-colors rounded-xs"
+                    aria-label="Sign in"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Sign In</span>
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider-brand bg-charcoal text-white hover:bg-black transition-colors rounded-xs"
+                    aria-label="Register"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>Register</span>
+                  </Link>
+                </div>
               )}
             </div>
           </div>
@@ -345,7 +333,6 @@ export const Navbar = () => {
                       </p>
                       <Link to="/account" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm text-charcoal/80 hover:bg-soft-beige/60 rounded-xs">My Account</Link>
                       <Link to="/account/orders" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm text-charcoal/80 hover:bg-soft-beige/60 rounded-xs">Order History</Link>
-                      <Link to="/account/wishlist" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm text-charcoal/80 hover:bg-soft-beige/60 rounded-xs">Wishlist</Link>
                       {isAdmin && (
                         <Link to="/admin" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm text-muted-olive font-semibold hover:bg-soft-beige/60 rounded-xs">Admin Console</Link>
                       )}

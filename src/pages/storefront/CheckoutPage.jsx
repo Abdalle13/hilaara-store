@@ -3,8 +3,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   User, MapPin, CreditCard, Check, ArrowRight, ArrowLeft,
-  Truck, Shield, AlertCircle, ShoppingBag, Phone, Mail,
+  Truck, ShoppingBag, Phone, Mail, Compass, Building, Smartphone,
 } from 'lucide-react';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -64,29 +65,84 @@ export const CheckoutPage = () => {
   const [activePayment, setActivePayment] = useState(null);
   const [isProcessingSimulation, setIsProcessingSimulation] = useState(false);
 
-  // Sync profile when auth state resolves
+  const [hasSavedLocation, setHasSavedLocation] = useState(false);
+
+  // Sync profile, saved address from DB, and saved location from registration
   useEffect(() => {
-    if (profile) {
-      setCustomerInfo((prev) => ({
-        fullName: prev.fullName || profile.full_name || '',
-        phone: prev.phone || profile.phone || '',
-        email: prev.email || user?.email || '',
-      }));
-      if (profile.city) {
-        const regionMatch = SOMALIA_REGIONS.find(
-          (r) =>
-            r.name.toLowerCase() === profile.city.toLowerCase() ||
-            r.capital.toLowerCase() === profile.city.toLowerCase()
-        );
-        if (regionMatch) {
-          setShippingAddress((prev) => ({
-            ...prev,
-            city: regionMatch.name,
-            district: profile.district || regionMatch.districts[0] || 'Hodan',
-          }));
+    let active = true;
+
+    async function loadSavedDetails() {
+      let savedLoc = null;
+      try {
+        const raw = localStorage.getItem('hilaara_saved_location');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.userId || !user?.id || parsed.userId === user.id) {
+            savedLoc = parsed;
+          }
+        }
+      } catch {}
+
+      let dbAddress = null;
+      if (isSupabaseConfigured && user?.id) {
+        try {
+          const { data } = await supabase
+            .from('addresses')
+            .select('full_name, phone, city, district, street_address')
+            .eq('user_id', user.id)
+            .order('is_default', { ascending: false })
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (data) dbAddress = data;
+        } catch {}
+      }
+
+      if (!active) return;
+
+      const resolvedName =
+        dbAddress?.full_name || profile?.full_name || profile?.username || '';
+      const resolvedPhone =
+        savedLoc?.phone || dbAddress?.phone || profile?.phone || '';
+      const resolvedEmail = user?.email || '';
+
+      if (resolvedName || resolvedPhone || resolvedEmail) {
+        setCustomerInfo((prev) => ({
+          fullName: prev.fullName || resolvedName,
+          phone: prev.phone || resolvedPhone,
+          email: prev.email || resolvedEmail,
+        }));
+        if (resolvedPhone) {
+          setPaymentPhone((prev) => prev || resolvedPhone);
         }
       }
+
+      const rawCity = dbAddress?.city || savedLoc?.city || profile?.city;
+      const rawDistrict = dbAddress?.district || savedLoc?.district || profile?.district;
+      const rawStreet = dbAddress?.street_address || savedLoc?.streetAddress || '';
+      const rawNotes = savedLoc?.deliveryNotes || '';
+
+      if (rawCity || rawStreet) {
+        setHasSavedLocation(true);
+        const regionMatch = rawCity
+          ? SOMALIA_REGIONS.find(
+              (r) =>
+                r.name.toLowerCase() === rawCity.toLowerCase() ||
+                r.capital.toLowerCase() === rawCity.toLowerCase()
+            )
+          : null;
+
+        setShippingAddress((prev) => ({
+          city: regionMatch ? regionMatch.name : prev.city,
+          district: rawDistrict || (regionMatch ? regionMatch.districts[0] : prev.district),
+          streetAddress: prev.streetAddress || rawStreet,
+          deliveryInstructions: prev.deliveryInstructions || rawNotes,
+        }));
+      }
     }
+
+    loadSavedDetails();
+    return () => { active = false; };
   }, [profile, user]);
 
   // Load Shipping Zones
@@ -432,43 +488,56 @@ export const CheckoutPage = () => {
             {/* STEP 2: Shipping Destination & Zone */}
             {step === 2 && (
               <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
-                <div className="flex items-center justify-between border-b border-soft-beige pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-soft-beige pb-4">
                   <div>
-                    <h2 className="font-serif text-2xl font-medium text-charcoal">Delivery Address</h2>
-                    <p className="text-xs text-muted-text mt-1">Enter your delivery address and preferred courier option.</p>
+                    <div className="flex items-center gap-2.5">
+                      <h2 className="font-serif text-2xl font-medium text-charcoal">Delivery Address</h2>
+                      {hasSavedLocation && (
+                        <Badge variant="success" size="xs">Saved Address</Badge>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-text mt-1">
+                      Confirm your delivery region, district, and preferred courier option.
+                    </p>
                   </div>
-                  <button onClick={() => setStep(1)} className="text-xs text-muted-olive hover:underline font-medium">
-                    Edit Contact
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="text-xs text-muted-olive hover:underline font-semibold uppercase tracking-wider-brand self-start sm:self-center"
+                  >
+                    Edit Recipient
                   </button>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold uppercase tracking-wider-brand text-charcoal block">
-                        City / Region <span className="text-status-error">*</span>
+                    <div className="space-y-1.5">
+                      <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider-brand text-charcoal">
+                        <Compass className="w-3.5 h-3.5 text-muted-olive" />
+                        <span>Region (Gobolka) <span className="text-status-error">*</span></span>
                       </label>
                       <select
                         value={shippingAddress.city}
                         onChange={(e) => handleCityChange(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm bg-warm-ivory border border-soft-beige rounded-xs focus:outline-none focus:border-charcoal text-charcoal font-medium"
+                        className="w-full px-3.5 py-2.5 text-sm bg-warm-ivory/60 border border-soft-beige rounded-xs focus:outline-none focus:border-charcoal text-charcoal font-medium"
                       >
                         {SOMALIA_REGIONS.map((r) => (
                           <option key={r.id} value={r.name}>
-                            {r.somaliName} ({r.zone})
+                            {r.somaliName} — {r.capital}
                           </option>
                         ))}
                       </select>
                     </div>
 
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold uppercase tracking-wider-brand text-charcoal block">
-                        District (Degmada) <span className="text-status-error">*</span>
+                    <div className="space-y-1.5">
+                      <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider-brand text-charcoal">
+                        <Building className="w-3.5 h-3.5 text-muted-olive" />
+                        <span>District (Degmada) <span className="text-status-error">*</span></span>
                       </label>
                       <select
                         value={shippingAddress.district}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, district: e.target.value })}
-                        className="w-full px-3.5 py-2.5 text-sm bg-warm-ivory border border-soft-beige rounded-xs focus:outline-none focus:border-charcoal text-charcoal"
+                        className="w-full px-3.5 py-2.5 text-sm bg-warm-ivory/60 border border-soft-beige rounded-xs focus:outline-none focus:border-charcoal text-charcoal font-medium"
                       >
                         {getDistrictsByRegionName(shippingAddress.city).map((d) => (
                           <option key={d} value={d}>
@@ -482,54 +551,60 @@ export const CheckoutPage = () => {
                   <Input
                     label="Street Address / Landmark"
                     required
+                    icon={MapPin}
                     placeholder="e.g. Near KM4 Roundabout, Maka Al-Mukarama St"
                     value={shippingAddress.streetAddress}
                     onChange={(e) => setShippingAddress({ ...shippingAddress, streetAddress: e.target.value })}
                     error={errors.streetAddress}
                   />
 
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <label className="text-xs font-semibold uppercase tracking-wider-brand text-charcoal block">
-                      Delivery Instructions (Optional)
+                      Courier Notes (Optional)
                     </label>
                     <textarea
                       rows={2}
                       placeholder="e.g. Please call before dispatch or leave with building security"
                       value={shippingAddress.deliveryInstructions}
                       onChange={(e) => setShippingAddress({ ...shippingAddress, deliveryInstructions: e.target.value })}
-                      className="w-full px-3.5 py-2.5 text-sm bg-warm-ivory border border-soft-beige rounded-xs focus:outline-none focus:border-charcoal text-charcoal resize-none placeholder:text-muted-text/60"
+                      className="w-full px-3.5 py-2.5 text-sm bg-warm-ivory/60 border border-soft-beige rounded-xs focus:outline-none focus:border-charcoal text-charcoal resize-none placeholder:text-muted-text/60"
                     />
                   </div>
 
                   {/* Available Courier Methods */}
-                  <div className="pt-2 space-y-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider-brand text-charcoal block">
-                      Available Delivery Courier
-                    </span>
-                    <div className="space-y-2">
+                  <div className="pt-2 space-y-2.5">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider-brand text-charcoal">
+                      <Truck className="w-3.5 h-3.5 text-muted-olive" />
+                      <span>Select Delivery Courier</span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-2.5">
                       {shippingZones.flatMap((z) => z.methods || []).map((method) => {
                         const isSelected = selectedMethod?.id === method.id;
                         return (
                           <label
                             key={method.id}
-                            className={`flex items-center justify-between p-3.5 border rounded-xs cursor-pointer transition-colors ${
-                              isSelected ? 'border-charcoal bg-warm-ivory/60' : 'border-soft-beige hover:border-charcoal/40 bg-white'
+                            className={`flex items-center justify-between p-4 border rounded-xs cursor-pointer transition-all ${
+                              isSelected
+                                ? 'border-charcoal bg-warm-ivory/80 shadow-xs ring-1 ring-charcoal/10'
+                                : 'border-soft-beige hover:border-charcoal/40 bg-white'
                             }`}
                           >
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-3.5">
                               <input
                                 type="radio"
                                 name="shippingMethod"
                                 checked={isSelected}
                                 onChange={() => setSelectedMethod(method)}
-                                className="accent-charcoal"
+                                className="accent-charcoal w-4 h-4"
                               />
                               <div>
-                                <span className="font-medium text-sm text-charcoal block">{method.name}</span>
+                                <span className="font-semibold text-sm text-charcoal block">{method.name}</span>
                                 <span className="text-xs text-muted-text">{method.estimated_delivery_time}</span>
                               </div>
                             </div>
-                            <span className="font-semibold text-sm text-charcoal">{formatPrice(method.fee)}</span>
+                            <span className="font-semibold text-sm text-charcoal bg-white px-2.5 py-1 rounded-xs border border-soft-beige">
+                              {Number(method.fee) === 0 ? 'Free' : formatPrice(method.fee)}
+                            </span>
                           </label>
                         );
                       })}
@@ -551,63 +626,79 @@ export const CheckoutPage = () => {
             {/* STEP 3: Payment Method Selection */}
             {step === 3 && (
               <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
-                <div className="flex items-center justify-between border-b border-soft-beige pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-soft-beige pb-4">
                   <div>
                     <h2 className="font-serif text-2xl font-medium text-charcoal">Payment Method</h2>
-                    <p className="text-xs text-muted-text mt-1">Select your preferred Somali mobile money or cash on delivery option.</p>
+                    <p className="text-xs text-muted-text mt-1">
+                      Choose your preferred Somali mobile wallet or pay upon delivery.
+                    </p>
                   </div>
-                  <button onClick={() => setStep(2)} className="text-xs text-muted-olive hover:underline font-medium">
-                    Edit Shipping
+                  <button
+                    type="button"
+                    onClick={() => setStep(2)}
+                    className="text-xs text-muted-olive hover:underline font-semibold uppercase tracking-wider-brand self-start sm:self-center"
+                  >
+                    Edit Address
                   </button>
                 </div>
 
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
-                    { id: 'evc_plus', name: 'EVC Plus', desc: 'Hormuud Mobile Money (*712*...)', badge: 'Mogadishu & South' },
-                    { id: 'edahab', name: 'eDahab', desc: 'Somtel / Dahabshiil Mobile Payment (*789*...)', badge: 'Nationwide' },
-                    { id: 'zaad', name: 'ZAAD Service', desc: 'Telesom Mobile Money (*880*...)', badge: 'Somaliland' },
-                    { id: 'pay_on_delivery', name: 'Pay on Delivery', desc: 'Pay courier directly via cash or mobile money upon handover', badge: 'Mogadishu only' },
-                  ].map((pm) => (
-                    <label
-                      key={pm.id}
-                      className={`flex items-start justify-between p-4 border rounded-xs cursor-pointer transition-colors ${
-                        paymentMethod === pm.id ? 'border-charcoal bg-warm-ivory/60' : 'border-soft-beige hover:border-charcoal/40 bg-white'
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          checked={paymentMethod === pm.id}
-                          onChange={() => setPaymentMethod(pm.id)}
-                          className="accent-charcoal mt-1"
-                        />
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-sm text-charcoal">{pm.name}</span>
-                            <Badge variant="olive" size="xs">{pm.badge}</Badge>
+                    { id: 'evc_plus', name: 'EVC Plus', provider: 'Hormuud Telecom', desc: 'Instant USSD push (*712*)', badge: 'Most Popular' },
+                    { id: 'edahab', name: 'eDahab', provider: 'Somtel / Dahabshiil', desc: 'Instant USSD push (*789*)', badge: 'Nationwide' },
+                    { id: 'zaad', name: 'ZAAD Service', provider: 'Telesom', desc: 'Instant USSD push (*880*)', badge: 'Somaliland' },
+                    { id: 'pay_on_delivery', name: 'Pay on Delivery', provider: 'Courier Handover', desc: 'Cash or mobile transfer at door', badge: 'Mogadishu' },
+                  ].map((pm) => {
+                    const active = paymentMethod === pm.id;
+                    return (
+                      <label
+                        key={pm.id}
+                        className={`flex flex-col justify-between p-4 border rounded-xs cursor-pointer transition-all ${
+                          active
+                            ? 'border-charcoal bg-warm-ivory/80 shadow-xs ring-1 ring-charcoal/10'
+                            : 'border-soft-beige hover:border-charcoal/40 bg-white'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-start gap-2.5">
+                            <input
+                              type="radio"
+                              name="paymentMethod"
+                              checked={active}
+                              onChange={() => setPaymentMethod(pm.id)}
+                              className="accent-charcoal mt-1 w-4 h-4"
+                            />
+                            <div>
+                              <span className="font-semibold text-sm text-charcoal block">{pm.name}</span>
+                              <span className="text-[11px] font-medium text-muted-olive block">{pm.provider}</span>
+                            </div>
                           </div>
-                          <span className="text-xs text-muted-text mt-0.5 block">{pm.desc}</span>
+                          <Badge variant={active ? 'charcoal' : 'olive'} size="xs">{pm.badge}</Badge>
                         </div>
-                      </div>
-                    </label>
-                  ))}
+                        <span className="text-xs text-muted-text mt-2.5 pl-6 block">{pm.desc}</span>
+                      </label>
+                    );
+                  })}
                 </div>
 
                 {paymentMethod !== 'pay_on_delivery' && (
-                  <div className="p-4 bg-soft-beige/30 border border-soft-beige rounded-xs space-y-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider-brand text-charcoal block">
-                      Mobile Money Payment Phone
-                    </span>
+                  <div className="p-4 bg-warm-ivory/80 border border-soft-beige rounded-xs space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider-brand text-charcoal">
+                        <Smartphone className="w-3.5 h-3.5 text-muted-olive" />
+                        <span>Mobile Money Number</span>
+                      </label>
+                      <span className="text-[11px] text-muted-text">Auto-filled from your contact</span>
+                    </div>
                     <input
-                      type="text"
-                      placeholder={customerInfo.phone || 'e.g. 061XXXXXXX or +252...'}
-                      value={paymentPhone}
+                      type="tel"
+                      placeholder={customerInfo.phone || 'e.g. +252 61 500 0000'}
+                      value={paymentPhone || customerInfo.phone}
                       onChange={(e) => setPaymentPhone(e.target.value)}
-                      className="w-full px-3.5 py-2 text-sm bg-white border border-soft-beige rounded-xs focus:outline-none focus:border-charcoal text-charcoal"
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-soft-beige rounded-xs focus:outline-none focus:border-charcoal text-charcoal font-medium"
                     />
                     <p className="text-[11px] text-muted-text">
-                      An instant mobile money payment push request will be triggered upon placing this order.
+                      A secure USSD payment prompt will be sent to this number when you confirm your order.
                     </p>
                   </div>
                 )}

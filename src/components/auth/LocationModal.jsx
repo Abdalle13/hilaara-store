@@ -50,12 +50,13 @@ export const LocationModal = ({ isOpen, onClose, user, profile, onSave }) => {
     setIsSaving(true);
 
     const fullLocationData = {
+      userId: user?.id || null,
       region: selectedRegion,
       city: selectedRegion,
       district,
-      streetAddress: streetAddress || 'Central Area',
-      phone: phone || profile?.phone || '',
-      deliveryNotes,
+      streetAddress: streetAddress.trim() || 'Central Area',
+      phone: phone.trim() || profile?.phone || '',
+      deliveryNotes: deliveryNotes.trim(),
     };
 
     try {

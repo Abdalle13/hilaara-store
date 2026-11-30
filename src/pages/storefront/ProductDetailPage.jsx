@@ -608,7 +608,7 @@ export const ProductDetailPage = () => {
               </div>
             )}
 
-            {/* Add to cart + Wishlist */}
+            {/* Add to cart */}
             <div className="flex gap-3 pt-1">
               <Button
                 variant={addedToCart ? 'olive' : 'primary'}
@@ -621,20 +621,6 @@ export const ProductDetailPage = () => {
               >
                 {addedToCart ? 'Added to Cart' : stockLevel === 'out' ? 'Out of Stock' : 'Add to Cart'}
               </Button>
-              <motion.button
-                whileTap={{ scale: 0.9 }}
-                onClick={handleWishlistToggle}
-                className={cn(
-                  'w-14 h-14 rounded-xs border flex items-center justify-center transition-colors flex-shrink-0',
-                  wishlisted
-                    ? 'bg-charcoal border-charcoal text-white'
-                    : 'border-soft-beige text-charcoal hover:border-charcoal bg-white'
-                )}
-                aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-                aria-pressed={wishlisted}
-              >
-                <Heart className={cn('w-5 h-5', wishlisted && 'fill-current')} />
-              </motion.button>
             </div>
 
             {/* Delivery accordion */}

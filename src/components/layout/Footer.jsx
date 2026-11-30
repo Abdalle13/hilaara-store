@@ -13,7 +13,7 @@ const COLLECTIONS = [
 const ACCOUNT_LINKS = [
   { label: 'My Account', href: '/account' },
   { label: 'Order History', href: '/account/orders' },
-  { label: 'Wishlist', href: '/account/wishlist' },
+  { label: 'Saved Addresses', href: '/account/addresses' },
   { label: 'Sign In', href: '/login' },
   { label: 'Create Account', href: '/register' },
 ];
