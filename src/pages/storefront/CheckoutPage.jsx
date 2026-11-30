@@ -139,8 +139,8 @@ export const CheckoutPage = () => {
   const validateStep1 = () => {
     const newErrors = {};
     if (!customerInfo.fullName.trim()) newErrors.fullName = 'Full name is required.';
-    if (!customerInfo.email.trim() || !customerInfo.email.includes('@')) {
-      newErrors.email = 'Valid email address is required.';
+    if (!user && customerInfo.email.trim() && !customerInfo.email.includes('@')) {
+      newErrors.email = 'Please enter a valid email address.';
     }
     if (!customerInfo.phone.trim()) {
       newErrors.phone = 'Somali contact phone is required.';
@@ -179,7 +179,10 @@ export const CheckoutPage = () => {
     setSubmitting(true);
     try {
       const payload = {
-        customerInfo,
+        customerInfo: {
+          ...customerInfo,
+          email: user?.email || customerInfo.email.trim() || 'guest@hilaara.com',
+        },
         shippingAddress,
         shippingMethod: selectedMethod,
         items: items.map((i) => ({
@@ -343,42 +346,79 @@ export const CheckoutPage = () => {
             {/* STEP 1: Customer Contact */}
             {step === 1 && (
               <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
-                <div>
-                  <h2 className="font-serif text-2xl font-medium text-charcoal">Customer Information</h2>
-                  <p className="text-xs text-muted-text mt-1">We will send your order confirmation and dispatch receipt here.</p>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-soft-beige pb-4">
+                  <div>
+                    <h2 className="font-serif text-2xl font-medium text-charcoal">Recipient Details</h2>
+                    <p className="text-xs text-muted-text mt-1">
+                      {user
+                        ? 'Confirm who will receive this order and their courier contact number.'
+                        : 'Checkout smoothly as a guest, or sign in to use your saved details.'}
+                    </p>
+                  </div>
+                  {!user && (
+                    <Link
+                      to="/login?returnUrl=/checkout"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider-brand text-charcoal bg-warm-ivory border border-soft-beige px-3.5 py-2 rounded-xs hover:bg-soft-beige/60 transition-colors shrink-0"
+                    >
+                      <User className="w-3.5 h-3.5" />
+                      Sign In
+                    </Link>
+                  )}
                 </div>
 
-                <div className="space-y-4">
-                  <Input
-                    label="Full Name"
-                    required
-                    placeholder="e.g. Hassan Mohamed"
-                    value={customerInfo.fullName}
-                    onChange={(e) => setCustomerInfo({ ...customerInfo, fullName: e.target.value })}
-                    error={errors.fullName}
-                  />
+                {/* Signed-in Account Verified Banner (avoids repeating email) */}
+                {user && (
+                  <div className="flex items-center justify-between gap-3 p-3.5 bg-warm-ivory/80 border border-soft-beige rounded-xs">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-full bg-charcoal text-white flex items-center justify-center shrink-0">
+                        <User className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-charcoal truncate">
+                          @{profile?.username || profile?.full_name || 'Member'}
+                        </p>
+                        <p className="text-[11px] text-muted-text truncate">{user.email}</p>
+                      </div>
+                    </div>
+                    <Badge variant="success" size="xs">Verified</Badge>
+                  </div>
+                )}
 
+                <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <Input
+                      label="Recipient Full Name"
+                      required
+                      icon={User}
+                      placeholder="e.g. Hassan Mohamed"
+                      value={customerInfo.fullName}
+                      onChange={(e) => setCustomerInfo({ ...customerInfo, fullName: e.target.value })}
+                      error={errors.fullName}
+                    />
+
                     <Input
                       label="Somali Phone Number"
                       required
+                      icon={Phone}
                       placeholder="e.g. +252 61 500 0000"
                       value={customerInfo.phone}
                       onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
                       error={errors.phone}
-                      helperText="Supports EVC Plus (061), ZAAD (063), and eDahab (065/062)"
+                      helperText="For courier dispatch & mobile money"
                     />
+                  </div>
 
+                  {!user && (
                     <Input
-                      label="Email Address"
+                      label="Email Address (Optional)"
                       type="email"
-                      required
-                      placeholder="you@email.com"
+                      icon={Mail}
+                      placeholder="you@email.com — for digital receipt"
                       value={customerInfo.email}
                       onChange={(e) => setCustomerInfo({ ...customerInfo, email: e.target.value })}
                       error={errors.email}
                     />
-                  </div>
+                  )}
                 </div>
 
                 <div className="pt-4 flex justify-end">

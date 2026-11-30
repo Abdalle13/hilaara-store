@@ -34,30 +34,30 @@ export const ToastProvider = ({ children }) => {
     <ToastContext.Provider value={toast}>
       {children}
       <div 
-        className="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none max-w-sm w-full"
+        className="fixed top-5 left-1/2 -translate-x-1/2 z-[70] flex flex-col items-center space-y-2 pointer-events-none max-w-md w-full px-4"
         aria-live="polite"
       >
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div
               key={t.id}
-              initial={{ opacity: 0, y: 15, scale: 0.95 }}
+              initial={{ opacity: 0, y: -16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, y: -12, scale: 0.96 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
               className={cn(
-                'pointer-events-auto flex items-start justify-between p-4 rounded-sm shadow-card border text-sm',
-                t.type === 'success' && 'bg-white border-status-success/30 text-charcoal',
-                t.type === 'error' && 'bg-white border-status-error/30 text-charcoal',
-                t.type === 'warning' && 'bg-white border-status-warning/30 text-charcoal',
-                t.type === 'info' && 'bg-white border-soft-beige text-charcoal'
+                'pointer-events-auto w-full flex items-center justify-between px-4 py-3.5 rounded-sm shadow-lg backdrop-blur-md border text-sm',
+                t.type === 'success' && 'bg-white/95 border-status-success/40 text-charcoal',
+                t.type === 'error' && 'bg-white/95 border-status-error/40 text-charcoal',
+                t.type === 'warning' && 'bg-white/95 border-status-warning/40 text-charcoal',
+                t.type === 'info' && 'bg-white/95 border-soft-beige text-charcoal'
               )}
             >
-              <div className="flex items-start space-x-3">
-                {t.type === 'success' && <CheckCircle2 className="w-5 h-5 text-status-success shrink-0 mt-0.5" />}
-                {t.type === 'error' && <AlertCircle className="w-5 h-5 text-status-error shrink-0 mt-0.5" />}
-                {t.type === 'warning' && <AlertCircle className="w-5 h-5 text-status-warning shrink-0 mt-0.5" />}
-                {t.type === 'info' && <Info className="w-5 h-5 text-muted-olive shrink-0 mt-0.5" />}
+              <div className="flex items-center space-x-3">
+                {t.type === 'success' && <CheckCircle2 className="w-5 h-5 text-status-success shrink-0" />}
+                {t.type === 'error' && <AlertCircle className="w-5 h-5 text-status-error shrink-0" />}
+                {t.type === 'warning' && <AlertCircle className="w-5 h-5 text-status-warning shrink-0" />}
+                {t.type === 'info' && <Info className="w-5 h-5 text-muted-olive shrink-0" />}
                 <p className="text-xs sm:text-sm font-medium leading-snug">{t.message}</p>
               </div>
               <button
