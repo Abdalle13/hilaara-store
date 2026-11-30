@@ -10,10 +10,10 @@ import { useToast } from '../../context/ToastContext';
 import { CartDrawer } from '../cart/CartDrawer';
 
 const NAV_LINKS = [
+  { label: 'Home', href: '/' },
   { label: 'Men', href: '/collections/men' },
   { label: 'Women', href: '/collections/women' },
   { label: 'New Arrivals', href: '/collections/new-arrivals' },
-  { label: 'Featured', href: '/collections/featured' },
   { label: 'Shop All', href: '/shop' },
 ];
 
@@ -119,6 +119,7 @@ export const Navbar = () => {
                 <NavLink
                   key={link.href}
                   to={link.href}
+                  end={link.href === '/'}
                   className={({ isActive }) =>
                     `text-xs uppercase tracking-wider-brand font-medium transition-colors hover:text-muted-olive ${
                       isActive ? 'text-charcoal' : 'text-charcoal/70'
@@ -310,6 +311,7 @@ export const Navbar = () => {
                     <li key={link.href}>
                       <NavLink
                         to={link.href}
+                        end={link.href === '/'}
                         onClick={() => setMobileOpen(false)}
                         className={({ isActive }) =>
                           `block px-4 py-3 text-sm font-medium rounded-xs transition-colors ${

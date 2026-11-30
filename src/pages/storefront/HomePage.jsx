@@ -403,7 +403,7 @@ const CuratedShowcase = () => {
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 border-t border-soft-beige">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div className="mb-10">
         <div className="space-y-1">
           <span className="text-xs uppercase tracking-widest-brand text-muted-olive font-medium">
             Atelier Catalog
@@ -412,13 +412,6 @@ const CuratedShowcase = () => {
             Featured Collection
           </h2>
         </div>
-
-        <Link
-          to="/shop"
-          className="text-xs uppercase tracking-wider-brand font-semibold text-charcoal hover:text-muted-olive transition-colors flex items-center gap-1.5"
-        >
-          View All <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
       </div>
 
       {/* Grid */}
@@ -637,10 +630,7 @@ export const HomePage = () => {
       {/* 2. Typographic Luxury Marquee Ribbon */}
       <AtelierMarquee />
 
-      {/* 3. Curated Gateways Bento Grid */}
-      <CollectionBento />
-
-      {/* 4. Interactive Curated Product Showcase */}
+      {/* 3. Interactive Curated Product Showcase */}
       <CuratedShowcase />
 
       {/* 5. Benefits & Standards Section */}
