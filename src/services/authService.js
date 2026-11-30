@@ -78,28 +78,36 @@ export const authService = {
     if (!identifier.includes('@')) {
       const cleanUsername = identifier.toLowerCase();
 
-      // Look up corresponding email from public.profiles
+      // Look up corresponding email via secure RPC (works before authentication)
       try {
-        const { data: profileRow } = await supabase
-          .from('profiles')
-          .select('email')
-          .ilike('username', cleanUsername)
-          .maybeSingle();
+        const { data: rpcEmail, error: rpcError } = await supabase.rpc('get_email_by_username', {
+          p_username: cleanUsername,
+        });
 
-        if (profileRow?.email) {
-          targetEmail = profileRow.email;
+        if (!rpcError && rpcEmail) {
+          targetEmail = rpcEmail;
         } else {
-          // Check full_name as fallback
-          const { data: nameRow } = await supabase
+          // Fallback: direct query if profiles RLS allows it
+          const { data: profileRow } = await supabase
             .from('profiles')
             .select('email')
-            .ilike('full_name', identifier)
+            .ilike('username', cleanUsername)
             .maybeSingle();
 
-          if (nameRow?.email) {
-            targetEmail = nameRow.email;
+          if (profileRow?.email) {
+            targetEmail = profileRow.email;
           } else {
-            throw new Error('No account found for that username. Please check your username or use your email address.');
+            const { data: nameRow } = await supabase
+              .from('profiles')
+              .select('email')
+              .ilike('full_name', identifier)
+              .maybeSingle();
+
+            if (nameRow?.email) {
+              targetEmail = nameRow.email;
+            } else {
+              throw new Error('No account found for that username. Please check your username or use your email address.');
+            }
           }
         }
       } catch (err) {
