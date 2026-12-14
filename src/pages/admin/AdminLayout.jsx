@@ -14,9 +14,9 @@ const NAV_ITEMS = [
   { to: '/admin/inventory', label: 'Inventory', icon: Layers },
   { to: '/admin/orders', label: 'Orders', icon: ShoppingBag },
   { to: '/admin/customers', label: 'Customers', icon: Users },
-  { to: '/admin/shipping', label: 'Shipping & Delivery', icon: Truck },
-  { to: '/admin/settings', label: 'Store Settings', icon: Settings },
-  { to: '/admin/audit-logs', label: 'Audit Trail', icon: ShieldCheck },
+  { to: '/admin/shipping', label: 'Shipping', icon: Truck },
+  { to: '/admin/settings', label: 'Settings', icon: Settings },
+  { to: '/admin/audit-logs', label: 'Audit Log', icon: ShieldCheck },
 ];
 
 export const AdminLayout = () => {
@@ -36,35 +36,35 @@ export const AdminLayout = () => {
 
   const getBreadcrumbTitle = () => {
     const item = NAV_ITEMS.find((n) =>
-      n.end ? location.pathname === n.end : location.pathname.startsWith(n.to) && n.to !== '/admin'
+      n.end ? location.pathname === n.to : location.pathname.startsWith(n.to) && n.to !== '/admin'
     );
-    if (location.pathname === '/admin') return 'Overview & Analytics';
-    return item ? item.label : 'Management';
+    if (location.pathname === '/admin') return 'Overview';
+    return item ? item.label : 'Dashboard';
   };
 
   return (
     <div className="min-h-screen bg-warm-ivory flex flex-col lg:flex-row text-charcoal font-sans antialiased">
-      {/* ─── Desktop Dark Navigation Sidebar (#141513) ─────────────────────────── */}
-      <aside className="hidden lg:flex lg:flex-col w-64 bg-[#141513] border-r border-charcoal/30 text-white shrink-0">
+      {/* ─── Fixed/Sticky Desktop Dark Navigation Sidebar (#141513) ───────────── */}
+      <aside className="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen w-60 bg-[#141513] border-r border-charcoal/30 text-white shrink-0">
         {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-white/10">
-          <Link to="/admin" className="flex items-center gap-3">
-            <img src="/brand/hilaara-mark-light.svg" alt="HILAARA" className="h-6 w-auto" />
+        <div className="h-14 flex items-center justify-between px-5 border-b border-white/10 shrink-0">
+          <Link to="/admin" className="flex items-center gap-2.5">
+            <img src="/brand/hilaara-mark-light.svg" alt="HILAARA" className="h-5 w-auto" />
             <div className="flex flex-col">
-              <span className="font-serif tracking-widest text-sm font-semibold uppercase text-white">
+              <span className="font-serif tracking-widest text-sm font-semibold uppercase text-white leading-none">
                 HILAARA
               </span>
-              <span className="text-[10px] uppercase tracking-widest-brand text-muted-text -mt-0.5">
-                Admin Console
+              <span className="text-[10px] uppercase tracking-widest-brand text-muted-text mt-0.5">
+                Admin
               </span>
             </div>
           </Link>
         </div>
 
         {/* Navigation Menu */}
-        <div className="flex-1 py-6 px-3 space-y-1 overflow-y-auto">
-          <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-wider-brand text-muted-text">
-            Command Center
+        <div className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
+          <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider-brand text-muted-text">
+            Menu
           </div>
 
           {NAV_ITEMS.map((item) => {
@@ -165,7 +165,7 @@ export const AdminLayout = () => {
       {/* ─── Content Canvas & Top Header Bar ─────────────────────────────────── */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header Bar */}
-        <header className="h-16 bg-white border-b border-soft-beige px-4 sm:px-8 flex items-center justify-between shrink-0 shadow-xs">
+        <header className="h-14 sticky top-0 z-20 bg-white border-b border-soft-beige px-4 sm:px-6 flex items-center justify-between shrink-0 shadow-xs">
           <div className="flex items-center gap-2 text-xs">
             <span className="text-muted-text uppercase tracking-wider-brand">Admin</span>
             <ChevronRight className="w-3.5 h-3.5 text-muted-text" />
@@ -177,7 +177,7 @@ export const AdminLayout = () => {
             <button
               onClick={() => {
                 setStoreOnline(!storeOnline);
-                toast.info(storeOnline ? 'Store switched to Maintenance Mode' : 'Store is Online & Accepting Orders');
+                toast.info(storeOnline ? 'Store switched to Maintenance' : 'Store is Live');
               }}
               className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
                 storeOnline
@@ -185,18 +185,18 @@ export const AdminLayout = () => {
                   : 'bg-amber-50 text-amber-800 border-amber-200'
               }`}
             >
-              <span className={`w-2 h-2 rounded-full ${storeOnline ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
-              <span>{storeOnline ? 'Online / Accepting Orders' : 'Maintenance Mode'}</span>
+              <span className={`w-2 h-2 rounded-full ${storeOnline ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              <span>{storeOnline ? 'Store Live' : 'Maintenance'}</span>
             </button>
 
             {/* Admin Profile Chip */}
             <div className="flex items-center gap-2 border-l border-soft-beige pl-4">
               <div className="w-7 h-7 rounded-full bg-soft-beige flex items-center justify-center text-xs font-semibold text-charcoal">
-                {profile?.full_name?.charAt(0) || user?.email?.charAt(0)?.toUpperCase() || 'A'}
+                {profile?.full_name?.charAt(0) || profile?.username?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || 'A'}
               </div>
               <div className="hidden md:flex flex-col text-right">
                 <span className="text-xs font-medium text-charcoal leading-tight">
-                  {profile?.full_name || 'Store Administrator'}
+                  {profile?.full_name || profile?.username || 'Admin'}
                 </span>
                 <span className="text-[10px] uppercase tracking-wider-brand text-muted-olive font-semibold">
                   Admin
@@ -207,7 +207,7 @@ export const AdminLayout = () => {
         </header>
 
         {/* Main Routed Content Area */}
-        <main className="flex-1 p-4 sm:p-8 overflow-y-auto">
+        <main className="flex-1 p-4 sm:p-6">
           <Outlet />
         </main>
       </div>
