@@ -40,6 +40,15 @@ const CheckoutPage = lazy(() =>
 const OrderConfirmationPage = lazy(() =>
   import('./pages/storefront/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage }))
 );
+const AboutPage = lazy(() =>
+  import('./pages/storefront/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const ServicesPage = lazy(() =>
+  import('./pages/storefront/ServicesPage').then((m) => ({ default: m.ServicesPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/storefront/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
 const NotFoundPage = lazy(() =>
   import('./pages/common/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
@@ -132,6 +141,12 @@ export function App() {
                     <Route path="/cart" element={<CartPage />} />
                     <Route path="/checkout" element={<CheckoutPage />} />
                     <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
+                    <Route path="/about" element={<AboutPage />} />
+                    <Route path="/services" element={<ServicesPage />} />
+                    <Route path="/shipping" element={<ServicesPage />} />
+                    <Route path="/payments" element={<ServicesPage />} />
+                    <Route path="/returns" element={<ServicesPage />} />
+                    <Route path="/contact" element={<ContactPage />} />
 
                     {/* Protected customer area */}
                     <Route

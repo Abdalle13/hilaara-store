@@ -11,10 +11,12 @@ import { CartDrawer } from '../cart/CartDrawer';
 
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
+  { label: 'Shop', href: '/shop' },
   { label: 'Men', href: '/collections/men' },
   { label: 'Women', href: '/collections/women' },
-  { label: 'New Arrivals', href: '/collections/new-arrivals' },
-  { label: 'Shop All', href: '/shop' },
+  { label: 'About', href: '/about' },
+  { label: 'Services', href: '/services' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 export const Navbar = () => {
@@ -114,7 +116,7 @@ export const Navbar = () => {
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-8" aria-label="Main navigation">
+            <nav className="hidden lg:flex items-center gap-6" aria-label="Main navigation">
               {NAV_LINKS.map((link) => (
                 <NavLink
                   key={link.href}

@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom';
 import { Instagram, Mail, Phone } from 'lucide-react';
 
 const COLLECTIONS = [
+  { label: 'Shop All', href: '/shop' },
   { label: "Men's Collection", href: '/collections/men' },
   { label: "Women's Collection", href: '/collections/women' },
   { label: 'New Arrivals', href: '/collections/new-arrivals' },
-  { label: 'Featured', href: '/collections/featured' },
-  { label: 'Shop All', href: '/shop' },
 ];
 
 const ACCOUNT_LINKS = [
@@ -19,6 +18,7 @@ const ACCOUNT_LINKS = [
 ];
 
 const SUPPORT_LINKS = [
+  { label: 'About HILAARA', href: '/about' },
   { label: 'Shipping & Delivery', href: '/shipping' },
   { label: 'Payment Methods', href: '/payments' },
   { label: 'Returns & Exchanges', href: '/returns' },
