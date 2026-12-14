@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   User, MapPin, CreditCard, Check, ArrowRight, ArrowLeft,
-  Truck, ShoppingBag, Phone, Mail, Compass, Building, Smartphone,
+  Truck, Shield, ShoppingBag, Phone, Mail, Compass, Building, Smartphone,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useCart } from '../../context/CartContext';
