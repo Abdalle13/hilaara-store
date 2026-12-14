@@ -42,7 +42,7 @@ export const OrdersPage = () => {
           <h2 className="font-serif text-xl font-medium text-charcoal">No Orders Placed Yet</h2>
           <p className="text-sm text-muted-text">When you place an order, it will appear here for easy tracking.</p>
         </div>
-        <Link to="/shop">
+        <Link to="/shop" className="inline-block mt-2">
           <Button variant="primary" size="sm">Explore Catalog</Button>
         </Link>
       </div>

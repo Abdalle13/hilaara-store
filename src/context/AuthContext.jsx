@@ -130,6 +130,29 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const updateProfile = async (updates) => {
+    if (!user?.id) {
+      throw new Error('You must be signed in to update your profile.');
+    }
+
+    const payload = {
+      ...updates,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { data, error } = await supabase
+      .from('profiles')
+      .update(payload)
+      .eq('id', user.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    setProfile(data);
+    return data;
+  };
+
   const value = {
     user,
     profile,
@@ -142,6 +165,7 @@ export const AuthProvider = ({ children }) => {
     resetPassword,
     updatePassword,
     refreshProfile,
+    updateProfile,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

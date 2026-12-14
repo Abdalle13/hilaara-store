@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../../components/common/Button';
@@ -12,6 +12,13 @@ export const ProfilePage = () => {
   const [fullName, setFullName] = useState(profile?.full_name || '');
   const [phone, setPhone] = useState(profile?.phone || '');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (profile) {
+      setFullName((prev) => prev || profile.full_name || profile.username || '');
+      setPhone((prev) => prev || profile.phone || '');
+    }
+  }, [profile]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
