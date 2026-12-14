@@ -39,6 +39,7 @@ const COLLECTION_CONFIG = {
 const PRODUCT_SELECT = `
   id, name, slug, gender, base_price, discount_price, is_featured, is_new_arrival,
   images:product_images(imagekit_url, is_primary, display_order),
+  variants:product_variants(id, sku, size, color_name, color_hex, price_override, is_active),
   category:categories(name, slug)
 `;
 

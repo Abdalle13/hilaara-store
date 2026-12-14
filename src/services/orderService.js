@@ -71,10 +71,15 @@ export async function createOrder(payload) {
   }
   const totalAmount = Math.max(0, subtotal - discountAmount + deliveryFee);
 
+  const isUuid = (val) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val || ''));
+
   const orderItemsData = payload.items.map((i) => ({
+    variant_id: isUuid(i.variantId) ? i.variantId : null,
+    product_id: isUuid(i.productId) ? i.productId : null,
     product_name: i.name || 'Garment',
-    variant_sku: i.sku || null,
-    variant_size: i.size || 'M',
+    variant_sku: i.sku || i.productId || 'SKU-STANDARD',
+    variant_size: i.size || 'One Size',
     variant_color_name: i.colorName || 'Default',
     unit_price: Number(i.price) || 50.0,
     quantity: Number(i.quantity) || 1,
@@ -89,6 +94,7 @@ export async function createOrder(payload) {
         .insert({
           order_number: orderNumber,
           user_id: payload.userId,
+          shipping_method_id: isUuid(payload.shippingMethod?.id) ? payload.shippingMethod.id : null,
           customer_name: payload.customerInfo.fullName,
           customer_phone: payload.customerInfo.phone,
           customer_email: payload.customerInfo.email,
@@ -96,7 +102,6 @@ export async function createOrder(payload) {
           shipping_district: payload.shippingAddress.district,
           shipping_address: payload.shippingAddress.streetAddress,
           delivery_instructions: payload.shippingAddress.deliveryInstructions || null,
-          shipping_method_name: payload.shippingMethod?.name || 'Standard Courier',
           subtotal,
           delivery_fee: deliveryFee,
           discount_amount: discountAmount,
@@ -105,18 +110,22 @@ export async function createOrder(payload) {
           order_status: 'confirmed',
           payment_status: payload.paymentMethod === 'pay_on_delivery' ? 'awaiting_delivery_payment' : 'pending',
           payment_method: payload.paymentMethod,
+          notes: payload.shippingMethod?.name ? `Courier: ${payload.shippingMethod.name}` : null,
         })
         .select()
         .single();
 
-      if (!orderErr && insertedOrder) {
+      if (orderErr) {
+        console.error('[orderService] Direct Supabase insert error:', orderErr);
+      } else if (insertedOrder) {
         if (orderItemsData.length > 0) {
-          await supabase.from('order_items').insert(
+          const { error: itemsErr } = await supabase.from('order_items').insert(
             orderItemsData.map((item) => ({
               order_id: insertedOrder.id,
               ...item,
             }))
           );
+          if (itemsErr) console.error('[orderService] Order items insert error:', itemsErr);
         }
         const fullOrder = { ...insertedOrder, items: orderItemsData };
         saveLocalOrder(fullOrder, payload.userId);

@@ -175,28 +175,42 @@ export const CartProvider = ({ children }) => {
 
   // Add Item
   const addItem = useCallback(async (product, variant, quantity = 1) => {
-    const unitPrice = variant.price_override ?? product.discount_price ?? product.base_price;
-    const primaryImg = product.images?.find((img) => img.is_primary)?.imagekit_url || product.images?.[0]?.imagekit_url || null;
+    const safeVariant = variant || product.variants?.find((v) => v.is_active) || product.variants?.[0] || {
+      id: product.id,
+      sku: product.slug || product.id,
+      size: 'One Size',
+      color_name: 'Standard',
+      color_hex: '#191A17',
+      price_override: null,
+      _isFallback: true,
+    };
+
+    const unitPrice = safeVariant.price_override ?? product.discount_price ?? product.base_price;
+    const primaryImg =
+      product.images?.find((img) => img?.is_primary)?.imagekit_url ||
+      product.images?.[0]?.imagekit_url ||
+      product.primary_image ||
+      null;
 
     // 1. Optimistic update
     setItems((prev) => {
-      const existing = prev.find((i) => i.variantId === variant.id);
+      const existing = prev.find((i) => i.variantId === safeVariant.id);
       if (existing) {
         return prev.map((i) =>
-          i.variantId === variant.id
+          i.variantId === safeVariant.id
             ? { ...i, quantity: i.quantity + quantity }
             : i
         );
       }
       const newItem = {
-        variantId: variant.id,
+        variantId: safeVariant.id,
         productId: product.id,
-        sku: variant.sku,
+        sku: safeVariant.sku,
         name: product.name,
         slug: product.slug,
-        size: variant.size,
-        colorName: variant.color_name,
-        colorHex: variant.color_hex,
+        size: safeVariant.size || 'One Size',
+        colorName: safeVariant.color_name || 'Standard',
+        colorHex: safeVariant.color_hex || '#191A17',
         price: unitPrice,
         image: primaryImg,
         quantity,
@@ -204,15 +218,16 @@ export const CartProvider = ({ children }) => {
       return [...prev, newItem];
     });
 
-    // 2. DB sync if authenticated
-    if (user && isSupabaseConfigured && activeCartIdRef.current) {
+    // 2. DB sync if authenticated and variant is a real DB variant
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(safeVariant.id || ''));
+    if (user && isSupabaseConfigured && activeCartIdRef.current && !safeVariant._isFallback && isUuid) {
       try {
         const cartId = activeCartIdRef.current;
         const { data: existing } = await supabase
           .from('cart_items')
           .select('id, quantity')
           .eq('cart_id', cartId)
-          .eq('variant_id', variant.id)
+          .eq('variant_id', safeVariant.id)
           .maybeSingle();
 
         if (existing) {
@@ -228,7 +243,7 @@ export const CartProvider = ({ children }) => {
             .from('cart_items')
             .insert({
               cart_id: cartId,
-              variant_id: variant.id,
+              variant_id: safeVariant.id,
               quantity,
             });
         }
