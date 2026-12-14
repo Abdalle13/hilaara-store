@@ -12,8 +12,6 @@ import { CartDrawer } from '../cart/CartDrawer';
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'Shop', href: '/shop' },
-  { label: 'Men', href: '/collections/men' },
-  { label: 'Women', href: '/collections/women' },
   { label: 'About', href: '/about' },
   { label: 'Services', href: '/services' },
   { label: 'Contact', href: '/contact' },
