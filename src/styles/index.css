@@ -9,6 +9,13 @@
     -webkit-tap-highlight-color: transparent;
     overflow-x: hidden;
     max-width: 100%;
+    overscroll-behavior: none;
+    overscroll-behavior-x: none;
+    overscroll-behavior-y: none;
+  }
+
+  html {
+    background-color: #191A17;
   }
   
   body {

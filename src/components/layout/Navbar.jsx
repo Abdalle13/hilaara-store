@@ -78,18 +78,18 @@ export const Navbar = () => {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
+        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
           scrolled
             ? 'bg-white/95 backdrop-blur-md shadow-soft border-b border-soft-beige'
             : 'bg-warm-ivory/95 backdrop-blur-sm border-b border-soft-beige/60'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-18 flex items-center justify-between gap-4" style={{ height: '72px' }}>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
 
             {/* Mobile: Hamburger */}
             <button
-              className="lg:hidden p-2 -ml-2 text-charcoal hover:text-muted-olive transition-colors"
+              className="lg:hidden p-2 -ml-1.5 text-charcoal hover:text-muted-olive transition-colors shrink-0"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
             >
@@ -99,16 +99,16 @@ export const Navbar = () => {
             {/* Logo */}
             <Link
               to="/"
-              className="flex items-center gap-2.5 flex-shrink-0"
+              className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0"
               aria-label="HILAARA Home"
             >
               <img
                 src="/brand/hilaara-mark-dark.svg"
                 alt=""
-                className="h-8 w-auto"
+                className="h-6 sm:h-8 w-auto"
                 aria-hidden="true"
               />
-              <span className="font-serif text-xl sm:text-2xl tracking-widest-brand uppercase font-medium text-charcoal select-none">
+              <span className="font-serif text-lg sm:text-2xl tracking-widest-brand uppercase font-medium text-charcoal select-none">
                 HILAARA
               </span>
             </Link>
