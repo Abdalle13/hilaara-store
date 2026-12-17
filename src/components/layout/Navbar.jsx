@@ -276,85 +276,92 @@ export const Navbar = () => {
       {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-charcoal/50 z-50 lg:hidden"
-              onClick={() => setMobileOpen(false)}
-            />
-            <motion.nav
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="fixed top-0 left-0 bottom-0 w-72 bg-warm-ivory z-50 lg:hidden flex flex-col"
-              aria-label="Mobile navigation"
-            >
-              <div className="flex items-center justify-between p-5 border-b border-soft-beige">
-                <Link to="/" onClick={() => setMobileOpen(false)}>
-                  <img src="/brand/hilaara-logo-dark.svg" alt="HILAARA" className="h-6 w-auto" />
-                </Link>
-                <button
-                  onClick={() => setMobileOpen(false)}
-                  className="p-1.5 text-charcoal/60 hover:text-charcoal"
-                  aria-label="Close menu"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+          <motion.div
+            key="mobile-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-charcoal/50 z-50 lg:hidden"
+            onClick={() => setMobileOpen(false)}
+          />
+        )}
+        {mobileOpen && (
+          <motion.nav
+            key="mobile-drawer"
+            initial={{ x: '-100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '-100%' }}
+            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+            className="fixed top-0 left-0 bottom-0 w-72 max-w-[85vw] bg-warm-ivory z-50 lg:hidden flex flex-col shadow-2xl"
+            aria-label="Mobile navigation"
+          >
+            <div className="flex items-center justify-between p-5 border-b border-soft-beige">
+              <Link to="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2">
+                <img src="/brand/hilaara-mark-dark.svg" alt="" className="h-6 w-auto" aria-hidden="true" />
+                <span className="font-serif text-lg tracking-widest-brand uppercase font-medium text-charcoal">
+                  HILAARA
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                className="p-1.5 text-charcoal/60 hover:text-charcoal"
+                aria-label="Close menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-              <div className="flex-1 overflow-y-auto py-4">
-                <ul className="space-y-0.5 px-3">
-                  {NAV_LINKS.map((link) => (
-                    <li key={link.href}>
-                      <NavLink
-                        to={link.href}
-                        end={link.href === '/'}
-                        onClick={() => setMobileOpen(false)}
-                        className={({ isActive }) =>
-                          `block px-4 py-3 text-sm font-medium rounded-xs transition-colors ${
-                            isActive
-                              ? 'bg-soft-beige text-charcoal'
-                              : 'text-charcoal/80 hover:bg-soft-beige/60 hover:text-charcoal'
-                          }`
-                        }
-                      >
-                        {link.label}
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
+            <div className="flex-1 overflow-y-auto py-4">
+              <ul className="space-y-0.5 px-3">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <NavLink
+                      to={link.href}
+                      end={link.href === '/'}
+                      onClick={() => setMobileOpen(false)}
+                      className={({ isActive }) =>
+                        `block px-4 py-3 text-sm font-medium rounded-xs transition-colors ${
+                          isActive
+                            ? 'bg-soft-beige text-charcoal'
+                            : 'text-charcoal/80 hover:bg-soft-beige/60 hover:text-charcoal'
+                        }`
+                      }
+                    >
+                      {link.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
 
-                <div className="mt-6 px-3 border-t border-soft-beige pt-4 space-y-0.5">
-                  {user ? (
-                    <>
-                      <p className="px-4 py-2 text-xs font-semibold uppercase tracking-wider-brand text-muted-text">
-                        {profile?.full_name}
-                      </p>
-                      <Link to="/account" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm text-charcoal/80 hover:bg-soft-beige/60 rounded-xs">My Account</Link>
-                      <Link to="/account/orders" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm text-charcoal/80 hover:bg-soft-beige/60 rounded-xs">Order History</Link>
-                      {isAdmin && (
-                        <Link to="/admin" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm text-muted-olive font-semibold hover:bg-soft-beige/60 rounded-xs">Admin Console</Link>
-                      )}
-                      <button
-                        onClick={() => { setMobileOpen(false); handleLogout(); }}
-                        className="w-full text-left block px-4 py-3 text-sm text-status-error hover:bg-soft-beige/60 rounded-xs"
-                      >
-                        Sign Out
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <Link to="/login" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm font-semibold text-charcoal hover:bg-soft-beige/60 rounded-xs">Sign In</Link>
-                      <Link to="/register" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm text-charcoal/80 hover:bg-soft-beige/60 rounded-xs">Create Account</Link>
-                    </>
-                  )}
-                </div>
+              <div className="mt-6 px-3 border-t border-soft-beige pt-4 space-y-0.5">
+                {user ? (
+                  <>
+                    <p className="px-4 py-2 text-xs font-semibold uppercase tracking-wider-brand text-muted-text truncate">
+                      {profile?.full_name || profile?.username}
+                    </p>
+                    <Link to="/account" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm text-charcoal/80 hover:bg-soft-beige/60 rounded-xs">My Account</Link>
+                    <Link to="/account/orders" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm text-charcoal/80 hover:bg-soft-beige/60 rounded-xs">Order History</Link>
+                    {isAdmin && (
+                      <Link to="/admin" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm text-muted-olive font-semibold hover:bg-soft-beige/60 rounded-xs">Admin Console</Link>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => { setMobileOpen(false); handleLogout(); }}
+                      className="w-full text-left block px-4 py-3 text-sm text-status-error hover:bg-soft-beige/60 rounded-xs"
+                    >
+                      Sign Out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/login" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm font-semibold text-charcoal hover:bg-soft-beige/60 rounded-xs">Sign In</Link>
+                    <Link to="/register" onClick={() => setMobileOpen(false)} className="block px-4 py-3 text-sm text-charcoal/80 hover:bg-soft-beige/60 rounded-xs">Create Account</Link>
+                  </>
+                )}
               </div>
-            </motion.nav>
-          </>
+            </div>
+          </motion.nav>
         )}
       </AnimatePresence>
 

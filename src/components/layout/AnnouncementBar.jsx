@@ -26,7 +26,7 @@ export const AnnouncementBar = () => {
 
   return (
     <div className="bg-charcoal text-white relative z-50">
-      <div className="max-w-7xl mx-auto px-4 h-9 flex items-center justify-center relative">
+      <div className="max-w-7xl mx-auto px-4 min-h-[36px] py-1.5 flex items-center justify-center relative">
         <AnimatePresence mode="wait">
           <motion.p
             key={index}
@@ -34,7 +34,7 @@ export const AnnouncementBar = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.3 }}
-            className="text-xs tracking-wider text-center text-soft-beige/90 pr-6"
+            className="text-[11px] sm:text-xs tracking-wider text-center text-soft-beige/90 pr-7 leading-snug"
           >
             {announcements[index]}
           </motion.p>

@@ -168,7 +168,7 @@ const EditorialHero = () => {
   }, []);
 
   return (
-    <section className="relative min-h-[640px] sm:min-h-[720px] lg:min-h-[820px] flex items-center justify-center overflow-hidden bg-black text-white">
+    <section className="relative min-h-[540px] sm:min-h-[680px] lg:min-h-[800px] flex items-center justify-center overflow-hidden bg-black text-white">
       {/* Background Image with Silent Cross-Fade Animation */}
       <AnimatePresence mode="sync">
         <motion.div

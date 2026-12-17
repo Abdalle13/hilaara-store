@@ -343,15 +343,15 @@ export const ShopPage = () => {
             </div>
 
             {/* Search + Sort row */}
-            <div className="flex items-center gap-3">
-              <div className="relative">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+              <div className="relative flex-1 min-w-[160px] sm:flex-initial">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-text pointer-events-none" />
                 <input
                   type="search"
                   placeholder="Search products..."
                   value={localSearch}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  className="pl-9 pr-4 py-2 text-sm bg-white border border-soft-beige rounded-xs focus:outline-none focus:ring-1 focus:ring-charcoal focus:border-charcoal w-56 placeholder:text-muted-text/60"
+                  className="pl-9 pr-4 py-2 text-sm bg-white border border-soft-beige rounded-xs focus:outline-none focus:ring-1 focus:ring-charcoal focus:border-charcoal w-full sm:w-56 placeholder:text-muted-text/60"
                   aria-label="Search products"
                 />
               </div>
@@ -359,7 +359,7 @@ export const ShopPage = () => {
               <select
                 value={sortBy}
                 onChange={(e) => setSort(e.target.value)}
-                className="text-sm bg-white border border-soft-beige rounded-xs px-3 py-2 focus:outline-none focus:ring-1 focus:ring-charcoal text-charcoal cursor-pointer"
+                className="text-xs sm:text-sm bg-white border border-soft-beige rounded-xs px-2.5 sm:px-3 py-2 focus:outline-none focus:ring-1 focus:ring-charcoal text-charcoal cursor-pointer"
                 aria-label="Sort products"
               >
                 {SORT_OPTIONS.map(({ value, label }) => (
