@@ -5,7 +5,7 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 
 export const StorefrontLayout = () => (
-  <div className="min-h-screen flex flex-col bg-warm-ivory overflow-x-hidden">
+  <div className="min-h-screen flex flex-col bg-warm-ivory overflow-x-clip">
     <AnnouncementBar />
     <Navbar />
     <main className="flex-1 min-w-0">
