@@ -37,7 +37,7 @@ export const Navbar = () => {
     setMobileOpen(false);
     setAccountOpen(false);
     setCartOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.search, location.key]);
 
   // Sticky scroll state
   useEffect(() => {
@@ -274,25 +274,15 @@ export const Navbar = () => {
       </header>
 
       {/* Mobile Navigation Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            key="mobile-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-charcoal/50 z-50 lg:hidden"
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            className="fixed inset-0 bg-charcoal/50 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
           />
-        )}
-        {mobileOpen && (
-          <motion.nav
-            key="mobile-drawer"
-            initial={{ x: '-100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '-100%' }}
-            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="fixed top-0 left-0 bottom-0 w-72 max-w-[85vw] bg-warm-ivory z-50 lg:hidden flex flex-col shadow-2xl"
+          <nav
+            className="fixed top-0 left-0 bottom-0 w-72 max-w-[85vw] bg-warm-ivory z-10 flex flex-col shadow-2xl"
             aria-label="Mobile navigation"
           >
             <div className="flex items-center justify-between p-5 border-b border-soft-beige">
@@ -361,9 +351,9 @@ export const Navbar = () => {
                 )}
               </div>
             </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+          </nav>
+        </div>
+      )}
 
       {/* Cart Drawer */}
       <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
