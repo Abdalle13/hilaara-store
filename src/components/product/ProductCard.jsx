@@ -13,6 +13,7 @@ export const ProductCard = ({ product, className }) => {
   const { addItem } = useCart();
   const toast = useToast();
   const [hovered, setHovered] = useState(false);
+  const [mobileShowAlt, setMobileShowAlt] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
   if (!product) return null;
@@ -51,6 +52,8 @@ export const ProductCard = ({ product, className }) => {
     setTimeout(() => setJustAdded(false), 2000);
   };
 
+  const showSecondary = Boolean(secondaryImage && (hovered || mobileShowAlt));
+
   return (
     <article
       className={cn(
@@ -60,7 +63,7 @@ export const ProductCard = ({ product, className }) => {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Clean Image Container — no hover popup buttons */}
+      {/* Clean Image Container — hover swap on desktop, tap-dot toggle on mobile */}
       <Link
         to={`/products/${product.slug}`}
         className="relative block overflow-hidden bg-soft-beige/30 aspect-[3/4]"
@@ -72,7 +75,7 @@ export const ProductCard = ({ product, className }) => {
             src={buildImageUrl(primaryImage, { width: 600, height: 800, quality: 85 })}
             alt={product.name}
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-            animate={{ opacity: hovered && secondaryImage ? 0 : 1 }}
+            animate={{ opacity: showSecondary ? 0 : 1 }}
             transition={{ duration: 0.35, ease: 'easeInOut' }}
             loading="lazy"
           />
@@ -82,13 +85,13 @@ export const ProductCard = ({ product, className }) => {
           </div>
         )}
 
-        {/* Secondary Hover Image */}
+        {/* Secondary Image */}
         {secondaryImage && (
           <motion.img
             src={buildImageUrl(secondaryImage, { width: 600, height: 800, quality: 85 })}
             alt={`${product.name} alternate view`}
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-            animate={{ opacity: hovered ? 1 : 0 }}
+            animate={{ opacity: showSecondary ? 1 : 0 }}
             transition={{ duration: 0.35, ease: 'easeInOut' }}
             loading="lazy"
           />
@@ -99,6 +102,23 @@ export const ProductCard = ({ product, className }) => {
           {product.is_new_arrival && <Badge variant="new" size="xs">New</Badge>}
           {hasDiscount && <Badge variant="sale" size="xs">-{discountPct}%</Badge>}
         </div>
+
+        {/* Mobile tap-to-switch photo indicator (touch devices have no hover cursor) */}
+        {secondaryImage && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setMobileShowAlt((v) => !v);
+            }}
+            className="sm:hidden absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1 px-2 py-1 rounded-full bg-charcoal/70 backdrop-blur-xs"
+            aria-label="Switch product photo"
+          >
+            <span className={cn('w-1.5 h-1.5 rounded-full transition-colors', !mobileShowAlt ? 'bg-white' : 'bg-white/40')} />
+            <span className={cn('w-1.5 h-1.5 rounded-full transition-colors', mobileShowAlt ? 'bg-white' : 'bg-white/40')} />
+          </button>
+        )}
       </Link>
 
       {/* Product Info + Clean Static Action */}

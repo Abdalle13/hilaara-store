@@ -10,16 +10,27 @@
     overflow-x: clip;
     max-width: 100%;
     overscroll-behavior-x: none;
+    touch-action: manipulation;
   }
 
   html {
-    background-color: #F7F5EF;
+    background-color: #191A17;
   }
   
   body {
+    min-height: 100dvh;
     background-color: #F7F5EF;
     color: #191A17;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Prevent iOS/Android mobile browsers from auto-zooming on input focus */
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 
   /* Custom subtle scrollbar */
