@@ -27,7 +27,7 @@ export const AuthLayout = () => {
             href="https://abdalle-portfolio.netlify.app"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-warm-gold hover:text-charcoal transition-colors"
+            className="font-semibold text-[#A85D2C] hover:text-charcoal transition-colors"
           >
             Abdalle Hussein
           </a>

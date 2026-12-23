@@ -138,7 +138,7 @@ export const Footer = () => {
               href="https://abdalle-portfolio.netlify.app"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-warm-gold hover:text-soft-beige transition-colors"
+              className="font-semibold text-[#D4A359] hover:text-[#E8C07D] transition-colors"
             >
               Abdalle Hussein
             </a>
