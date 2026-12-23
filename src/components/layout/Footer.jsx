@@ -130,23 +130,20 @@ export const Footer = () => {
 
       {/* Bottom Footer */}
       <div className="border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-soft-beige/40">
-            <p>&copy; {year} HILAARA Store. Somalia. All rights reserved.</p>
-            <span aria-hidden="true">&middot;</span>
-            <p>
-              Built by{' '}
-              <a
-                href="https://abdalle-portfolio.netlify.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-soft-beige/70 hover:text-warm-gold underline underline-offset-2 transition-colors font-medium"
-              >
-                Abdalle
-              </a>
-            </p>
-          </div>
-          <div className="flex items-center gap-6 text-xs text-soft-beige/40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col items-center justify-center text-center gap-2 text-xs text-soft-beige/40">
+          <p>&copy; {year} HILAARA Store. Somalia. All rights reserved.</p>
+          <p>
+            Built by{' '}
+            <a
+              href="https://abdalle-portfolio.netlify.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-warm-gold hover:text-soft-beige transition-colors"
+            >
+              Abdalle Hussein
+            </a>
+          </p>
+          <div className="flex items-center justify-center gap-6 pt-1">
             <Link to="/privacy" className="hover:text-soft-beige/70 transition-colors">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-soft-beige/70 transition-colors">Terms of Use</Link>
           </div>

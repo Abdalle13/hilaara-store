@@ -21,15 +21,15 @@ export const AuthLayout = () => {
       {/* Main Form Content */}
       <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 gap-6">
         <Outlet />
-        <p className="text-xs text-muted-text">
+        <p className="text-xs text-muted-text text-center">
           Built by{' '}
           <a
             href="https://abdalle-portfolio.netlify.app"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-charcoal hover:text-warm-gold underline underline-offset-2 transition-colors"
+            className="font-semibold text-warm-gold hover:text-charcoal transition-colors"
           >
-            Abdalle
+            Abdalle Hussein
           </a>
         </p>
       </main>
