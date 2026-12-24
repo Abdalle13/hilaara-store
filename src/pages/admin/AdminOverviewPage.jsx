@@ -49,6 +49,7 @@ export const AdminOverviewPage = () => {
       subtitle: 'Confirmed payments',
       icon: DollarSign,
       color: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+      to: '/admin/orders',
     },
     {
       label: 'Total Orders',
@@ -56,6 +57,7 @@ export const AdminOverviewPage = () => {
       subtitle: `${overview?.pendingOrders || 0} pending`,
       icon: ShoppingBag,
       color: 'text-blue-700 bg-blue-50 border-blue-200',
+      to: '/admin/orders',
     },
     {
       label: 'Pending Dispatch',
@@ -63,6 +65,7 @@ export const AdminOverviewPage = () => {
       subtitle: 'Awaiting fulfillment',
       icon: Clock,
       color: 'text-amber-700 bg-amber-50 border-amber-200',
+      to: '/admin/orders',
     },
     {
       label: 'Low Stock',
@@ -70,6 +73,7 @@ export const AdminOverviewPage = () => {
       subtitle: 'Items need restock',
       icon: AlertTriangle,
       color: 'text-rose-700 bg-rose-50 border-rose-200',
+      to: '/admin/inventory',
     },
   ];
 
@@ -104,31 +108,54 @@ export const AdminOverviewPage = () => {
         {kpis.map((kpi, idx) => {
           const Icon = kpi.icon;
           return (
-            <motion.div
-              key={kpi.label}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.04 }}
-              className="bg-white border border-soft-beige rounded-xs p-4 shadow-xs space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider-brand text-muted-text">
-                  {kpi.label}
-                </span>
-                <div className={`p-1.5 rounded-xs border ${kpi.color}`}>
-                  <Icon className="w-3.5 h-3.5" />
+            <Link key={kpi.label} to={kpi.to} className="block group">
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.04 }}
+                className="bg-white border border-soft-beige rounded-md p-4 shadow-xs space-y-2 h-full group-hover:border-charcoal/40 group-hover:shadow-soft transition-all"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider-brand text-muted-text">
+                    {kpi.label}
+                  </span>
+                  <div className={`p-1.5 rounded-md border shrink-0 ${kpi.color}`}>
+                    <Icon className="w-3.5 h-3.5" />
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <span className="font-serif text-2xl font-bold text-charcoal block">
-                  {kpi.value}
-                </span>
-                <p className="text-[11px] text-muted-text mt-0.5">{kpi.subtitle}</p>
-              </div>
-            </motion.div>
+                <div>
+                  <span className="font-serif text-xl sm:text-2xl font-bold text-charcoal block">
+                    {kpi.value}
+                  </span>
+                  <p className="text-[11px] text-muted-text mt-0.5">{kpi.subtitle}</p>
+                </div>
+              </motion.div>
+            </Link>
           );
         })}
+      </div>
+
+      {/* Quick Admin Navigation Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[
+          { to: '/admin/products', label: 'Manage Products', sub: `${overview?.publishedCount || 0} published` },
+          { to: '/admin/orders', label: 'Manage Orders', sub: `${overview?.totalOrders || 0} total orders` },
+          { to: '/admin/customers', label: 'Customers', sub: 'Accounts & roles' },
+          { to: '/admin/shipping', label: 'Shipping & Rates', sub: '18 Somali regions' },
+        ].map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            className="bg-white border border-soft-beige rounded-md px-3.5 py-3 hover:border-charcoal/40 transition-colors flex items-center justify-between gap-2"
+          >
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-charcoal truncate">{item.label}</p>
+              <p className="text-[11px] text-muted-text truncate">{item.sub}</p>
+            </div>
+            <ArrowRight className="w-3.5 h-3.5 text-muted-text shrink-0" />
+          </Link>
+        ))}
       </div>
 
       {/* Recent Orders & Quick Summary */}

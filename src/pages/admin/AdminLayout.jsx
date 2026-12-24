@@ -69,22 +69,23 @@ export const AdminLayout = () => {
 
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
+            const isActive = item.end
+              ? location.pathname === item.to
+              : location.pathname.startsWith(item.to);
             return (
-              <NavLink
+              <button
                 key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3.5 py-2.5 rounded-xs text-xs font-medium transition ${
-                    isActive
-                      ? 'bg-muted-olive text-white shadow-xs'
-                      : 'text-white/70 hover:text-white hover:bg-white/5'
-                  }`
-                }
+                type="button"
+                onClick={() => navigate(item.to)}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xs text-xs font-medium transition text-left ${
+                  isActive
+                    ? 'bg-muted-olive text-white shadow-xs'
+                    : 'text-white/70 hover:text-white hover:bg-white/5'
+                }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
                 <span>{item.label}</span>
-              </NavLink>
+              </button>
             );
           })}
         </div>
@@ -104,17 +105,30 @@ export const AdminLayout = () => {
           </Link>
 
           <button
+            type="button"
             onClick={handleLogout}
             className="w-full flex items-center gap-2 px-3 py-2 rounded-xs text-xs text-red-300 hover:text-red-200 hover:bg-red-500/10 transition"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>
           </button>
+
+          <p className="pt-1 text-center text-[10px] text-white/40">
+            Built by{' '}
+            <a
+              href="https://abdalle-portfolio.netlify.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#D4A359] hover:text-white font-semibold transition-colors"
+            >
+              Abdalle Hussein
+            </a>
+          </p>
         </div>
       </aside>
 
       {/* ─── Mobile Header & Responsive Drawer ───────────────────────────────── */}
-      <div className="lg:hidden bg-[#141513] border-b border-white/10 text-white px-4 py-3 flex items-center justify-between">
+      <div className="lg:hidden sticky top-0 z-30 bg-[#141513] border-b border-white/10 text-white px-4 py-3 flex items-center justify-between">
         <Link to="/admin" className="flex items-center gap-2">
           <img src="/brand/hilaara-mark-light.svg" alt="HILAARA" className="h-5 w-auto" />
           <span className="font-serif tracking-widest text-xs font-semibold uppercase">
@@ -134,21 +148,24 @@ export const AdminLayout = () => {
         <div className="lg:hidden bg-[#141513] border-b border-white/10 text-white px-4 py-4 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
+            const isActive = item.end
+              ? location.pathname === item.to
+              : location.pathname.startsWith(item.to);
             return (
-              <NavLink
+              <button
                 key={item.to}
-                to={item.to}
-                end={item.end}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2 rounded-xs text-xs font-medium transition ${
-                    isActive ? 'bg-muted-olive text-white' : 'text-white/70 hover:bg-white/5'
-                  }`
-                }
+                type="button"
+                onClick={() => {
+                  navigate(item.to);
+                  setMobileOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-xs text-xs font-medium transition text-left ${
+                  isActive ? 'bg-muted-olive text-white' : 'text-white/70 hover:bg-white/5'
+                }`}
               >
                 <Icon className="w-4 h-4" />
                 <span>{item.label}</span>
-              </NavLink>
+              </button>
             );
           })}
           <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">

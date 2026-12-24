@@ -168,7 +168,7 @@ const EditorialHero = () => {
   }, []);
 
   return (
-    <section className="relative min-h-[540px] sm:min-h-[680px] lg:min-h-[800px] flex items-center justify-center overflow-hidden bg-black text-white">
+    <section className="relative min-h-[480px] sm:min-h-[640px] lg:min-h-[760px] flex items-center justify-center overflow-hidden bg-black text-white">
       {/* Background Image with Silent Cross-Fade Animation */}
       <AnimatePresence mode="sync">
         <motion.div
@@ -242,6 +242,46 @@ const EditorialHero = () => {
               </div>
             </motion.div>
           </AnimatePresence>
+        </div>
+      </div>
+
+      {/* Interactive Slide Indicators */}
+      <div className="absolute bottom-6 left-0 right-0 z-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            {HERO_SLIDES.map((s, idx) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setCurrent(idx)}
+                aria-label={`Show slide ${idx + 1}: ${s.tag}`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  idx === current
+                    ? 'w-8 bg-white'
+                    : 'w-2.5 bg-white/40 hover:bg-white/70'
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCurrent((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+              aria-label="Previous slide"
+              className="p-2 rounded-full border border-white/25 bg-black/30 text-white/80 hover:text-white hover:border-white/60 transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrent((prev) => (prev + 1) % HERO_SLIDES.length)}
+              aria-label="Next slide"
+              className="p-2 rounded-full border border-white/25 bg-black/30 text-white/80 hover:text-white hover:border-white/60 transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </section>
