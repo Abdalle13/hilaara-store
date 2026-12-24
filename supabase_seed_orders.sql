@@ -46,15 +46,17 @@ BEGIN
   SELECT id INTO v_c5 FROM auth.users WHERE lower(email) = 'maryan.abdi@example.com'    LIMIT 1;
 
   -- 2. Upsert customer profiles
-  INSERT INTO public.profiles (id, full_name, phone, role) VALUES
-    (v_c1, 'Fadumo Xasan Ali',    '+252615421088', 'customer'),
-    (v_c2, 'Guled M. Warsame',    '+252634812091', 'customer'),
-    (v_c3, 'Ayan Dahir Shire',    '+252907741230', 'customer'),
-    (v_c4, 'Khadar Cismaan',      '+252907619842', 'customer'),
-    (v_c5, 'Maryan Cabdiraxmaan', '+252615908812', 'customer')
+  INSERT INTO public.profiles (id, email, full_name, phone, role, username) VALUES
+    (v_c1, 'fadumo.xasan@example.com',   'Fadumo Xasan Ali',    '+252615421088', 'customer', 'fadumo_xasan'),
+    (v_c2, 'guled.warsame@example.com',  'Guled M. Warsame',    '+252634812091', 'customer', 'guled_warsame'),
+    (v_c3, 'ayan.shire@example.com',     'Ayan Dahir Shire',    '+252907741230', 'customer', 'ayan_shire'),
+    (v_c4, 'khadar.cismaan@example.com', 'Khadar Cismaan',      '+252907619842', 'customer', 'khadar_cismaan'),
+    (v_c5, 'maryan.abdi@example.com',    'Maryan Cabdiraxmaan', '+252615908812', 'customer', 'maryan_abdi')
   ON CONFLICT (id) DO UPDATE SET
+    email = EXCLUDED.email,
     full_name = EXCLUDED.full_name,
-    phone = EXCLUDED.phone;
+    phone = EXCLUDED.phone,
+    username = COALESCE(public.profiles.username, EXCLUDED.username);
 
   -- Pick an existing product & variant if present
   SELECT id INTO v_prod_id FROM public.products LIMIT 1;
