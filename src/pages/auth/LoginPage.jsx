@@ -83,7 +83,7 @@ export const LoginPage = () => {
               icon={User}
               value={usernameOrEmail}
               onChange={(e) => setUsernameOrEmail(e.target.value)}
-              placeholder="e.g. abdalle13 or you@domain.com"
+              placeholder="e.g. johndoe or john@example.com"
             />
 
             <div className="space-y-1">

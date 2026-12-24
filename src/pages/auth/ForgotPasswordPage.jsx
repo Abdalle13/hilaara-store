@@ -90,7 +90,7 @@ export const ForgotPasswordPage = () => {
               icon={Mail}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="e.g. abdalle13 or you@domain.com"
+              placeholder="e.g. johndoe or john@example.com"
             />
 
             <Button

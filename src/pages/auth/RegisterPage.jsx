@@ -118,7 +118,7 @@ export const RegisterPage = () => {
               icon={User}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="e.g. abdalle13"
+              placeholder="e.g. johndoe"
             />
 
             {/* Email Address */}
